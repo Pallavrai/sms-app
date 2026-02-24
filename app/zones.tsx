@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   PermissionsAndroid,
   Platform,
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { MobileSms } from "react-native-mobile-sms";
@@ -30,6 +32,8 @@ export default function ZonesScreen() {
   const router = useRouter();
 
   const [destinationNumber, setDestinationNumber] = useState("");
+  const [showDestinationModal, setShowDestinationModal] = useState(false);
+  const [tempDestination, setTempDestination] = useState("");
   const [zones, setZones] = useState<Zone[]>([]);
   const [selectedZone, setSelectedZone] = useState<Zone | null>(null);
   const [loading, setLoading] = useState(true);
@@ -132,23 +136,15 @@ export default function ZonesScreen() {
   const handleDeactivate = () => sendSmsCommand("DEACTIVATE");
 
   const promptForDestinationNumber = () => {
-    Alert.prompt(
-      "Destination Number",
-      "Enter the phone number to send SMS commands to",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Save",
-          onPress: (value: string | undefined) => {
-            if (value && value.trim().length > 0) {
-              setDestinationNumber(value.trim());
-            }
-          },
-        },
-      ],
-      "plain-text",
-      destinationNumber,
-    );
+    setTempDestination(destinationNumber);
+    setShowDestinationModal(true);
+  };
+
+  const saveDestinationNumber = () => {
+    if (tempDestination.trim().length > 0) {
+      setDestinationNumber(tempDestination.trim());
+    }
+    setShowDestinationModal(false);
   };
 
   // ── Render ───────────────────────────────────────────────────────────────────
@@ -729,6 +725,95 @@ export default function ZonesScreen() {
           <View style={{ height: 40 }} />
         </ScrollView>
       )}
+
+      <Modal
+        visible={showDestinationModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDestinationModal(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.7)",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 24,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "#1A1A1E",
+              borderRadius: 16,
+              padding: 24,
+              width: "100%",
+              maxWidth: 400,
+            }}
+          >
+            <Text
+              style={{
+                color: "#FFFFFF",
+                fontSize: 20,
+                fontWeight: "600",
+                marginBottom: 8,
+              }}
+            >
+              Destination Number
+            </Text>
+            <Text
+              style={{
+                color: "rgba(255,255,255,0.6)",
+                fontSize: 14,
+                marginBottom: 20,
+              }}
+            >
+              Enter the phone number to send SMS commands to
+            </Text>
+            <TextInput
+              value={tempDestination}
+              onChangeText={setTempDestination}
+              placeholder="+1234567890"
+              placeholderTextColor="rgba(255,255,255,0.3)"
+              keyboardType="phone-pad"
+              style={{
+                backgroundColor: "#0D0D0F",
+                borderRadius: 12,
+                padding: 14,
+                color: "#FFFFFF",
+                fontSize: 16,
+                marginBottom: 24,
+              }}
+            />
+            <View style={{ flexDirection: "row", gap: 12, justifyContent: "flex-end" }}>
+              <Pressable
+                onPress={() => setShowDestinationModal(false)}
+                style={{
+                  paddingVertical: 12,
+                  paddingHorizontal: 20,
+                  borderRadius: 8,
+                }}
+              >
+                <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 16 }}>
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={saveDestinationNumber}
+                style={{
+                  backgroundColor: "#3B82F6",
+                  paddingVertical: 12,
+                  paddingHorizontal: 20,
+                  borderRadius: 8,
+                }}
+              >
+                <Text style={{ color: "#FFFFFF", fontSize: 16, fontWeight: "600" }}>
+                  Save
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
